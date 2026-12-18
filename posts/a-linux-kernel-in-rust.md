@@ -278,11 +278,13 @@ the flag is required to keep behavior, or if it can be safely ignored.
 ## Getting a linux kernel in Rust
 
 After these changes (and a whole lot more), I was able to get compiler errors
-down to 0, build vmlinux in Rust, and knock out all of the objtool errors.
-There's still lots more to do to verify (run through all of the kernel's test
-suites), but seeing the kernel boot to busybox meant it was mission accomplished
-for now. You can check it out for yourself at
-[slate-linux](https://github.com/takashiidobe/slate-linux).
+down to 0, build vmlinux in Rust, and knock out all of the objtool errors. But
+seeing the kernel boot to busybox meant it was mission accomplished for now. You
+can check it out for yourself at
+[slate-linux](https://github.com/takashiidobe/slate-linux) (x86_64) and
+[slate-linux-aarch64](https://github.com/takashiidobe/slate-linux-aarch64) for
+aarch64. All non-flaky kselftests passed as well, as well as KUnit tests as
+well.
 
 Slate can now translate freestanding code, with its first project being the
 linux kernel. As far as I know, there's no automated C to Rust program that can
