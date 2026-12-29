@@ -75,7 +75,7 @@
           <ol>
             <li><a href="https://takashiidobe.com/">Back to site</a></li>
             <li><a href="https://takashiidobe.com/sitemap.xml">Sitemap</a></li>
-            <li><a href="https://takashiidobe.com/resume">Resume</a></li>
+            <li><a href="https://resume.takashiidobe.com/">Resume</a></li>
             <li><a href="https://notes.takashiidobe.com">My Notes</a></li>
             <li><a href="https://links.takashiidobe.com">My Links</a></li>
           </ol>

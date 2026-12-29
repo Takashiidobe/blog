@@ -5,12 +5,25 @@ from email.utils import format_datetime
 from html import escape
 from pathlib import Path
 import re
+from urllib.parse import urljoin
 
 import frontmatter
+
+BASE_URL = "https://takashiidobe.com"
 
 
 def cdata(value):
     return f"<![CDATA[{value.replace(']]>', ']]]]><![CDATA[>')}]]>"
+
+
+def absolutize_urls(html, page_url):
+    def replace(match):
+        attr, quote, url = match.groups()
+        if url.startswith(("#", "http://", "https://", "mailto:", "data:")):
+            return match.group(0)
+        return f"{attr}={quote}{urljoin(page_url, url)}{quote}"
+
+    return re.sub(r'(href|src)=(["\'])([^"\']*)\2', replace, html)
 
 
 def main():
@@ -27,14 +40,22 @@ def main():
         match = re.search(r"<article>\s*(.*?)\s*</article>", page, re.DOTALL)
         if match is None:
             raise ValueError(f"Could not find article in {path.stem}.html")
-        pub_date = format_datetime(date.astimezone(timezone.utc))
-        guid = f"https://blog/{path.stem}.html"
+        # PyYAML parses offset ISO timestamps into naive UTC datetimes;
+        # calling astimezone() on a naive datetime assumes local time.
+        if date.tzinfo is None:
+            date = date.replace(tzinfo=timezone.utc)
+        else:
+            date = date.astimezone(timezone.utc)
+        pub_date = format_datetime(date)
+        url = f"{BASE_URL}/gen/{path.stem}.html"
+        description = absolutize_urls(match.group(1), url)
         items.append(
             "<item>\n"
             f"<title>{escape(str(title))}</title>\n"
+            f"<link>{escape(url)}</link>\n"
             f"<pubDate>{pub_date}</pubDate>\n"
-            f"<guid>{escape(guid)}</guid>\n"
-            f"<description>{cdata(match.group(1))}</description>\n"
+            f"<guid>{escape(url)}</guid>\n"
+            f"<description>{cdata(description)}</description>\n"
             "</item>"
         )
 
@@ -42,7 +63,7 @@ def main():
     print('<?xml-stylesheet href="./assets/rss.xsl" type="text/xsl"?>')
     print('<rss version="2.0">\n<channel>')
     print("<title>Takashi Idobe</title>")
-    print("<link>https://takashiidobe.com</link>")
+    print(f"<link>{BASE_URL}</link>")
     print("<description>Thoughts on Programming</description>")
     print("\n".join(items))
     print("</channel>\n</rss>")

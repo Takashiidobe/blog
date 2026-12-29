@@ -5,16 +5,16 @@ OUT_DIR=site
 OUT=$(patsubst posts/%.md, site/gen/%.html, $(POSTS))
 PREVIEW_DIR=preview
 PREVIEW_OUT=$(patsubst posts/%.md, $(PREVIEW_DIR)/gen/%.html, $(wildcard posts/*.md))
-PANDOC_FLAGS=-f markdown+fenced_divs -s --table-of-contents --mathjax --lua-filter ~/.local/share/pandoc/filters/pandoc-sidenote.lua --lua-filter bin/table-wrap.lua --section-divs --template templates/post.html
+PANDOC_FLAGS=-f markdown+fenced_divs -s --table-of-contents --mathjax --lua-filter ~/.local/share/pandoc/filters/pandoc-sidenote.lua --lua-filter bin/table-wrap.lua --lua-filter bin/md-links.lua --section-divs --template templates/post.html
 
 all: mkdirs $(OUT) site/index.html
 
 deploy: all $(OUT_DIR)/robots.txt $(OUT_DIR)/sitemap.xml $(OUT_DIR)/rss.xml
 
-$(OUT_DIR)/gen/%.html: posts/%.md templates/post.html bin/build_post.py bin/table-wrap.lua
+$(OUT_DIR)/gen/%.html: posts/%.md templates/post.html bin/build_post.py bin/table-wrap.lua bin/md-links.lua
 	./bin/build_post.py $< $@ $(PANDOC_FLAGS)
 
-$(PREVIEW_DIR)/gen/%.html: posts/%.md templates/post.html bin/build_post.py bin/table-wrap.lua
+$(PREVIEW_DIR)/gen/%.html: posts/%.md templates/post.html bin/build_post.py bin/table-wrap.lua bin/md-links.lua
 	@mkdir -p $(PREVIEW_DIR)/gen
 	INCLUDE_DRAFTS=1 ./bin/build_post.py $< $@ $(PANDOC_FLAGS)
 
